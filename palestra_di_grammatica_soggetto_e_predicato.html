@@ -1,0 +1,1370 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Palestra di Grammatica: Soggetto e Predicato</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        warm: {
+                            50: '#FDFBF7',
+                            100: '#F9F4EB',
+                            200: '#F1E6D2',
+                            300: '#E5D1B0',
+                            500: '#D97706',
+                            600: '#B45309',
+                            700: '#92400E',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #FDFBF7;
+            color: #1E293B;
+            overflow-x: hidden;
+        }
+        .fade-in {
+            animation: fadeIn 0.35s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .pop-in {
+            animation: popIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes popIn {
+            from { opacity: 0; transform: scale(0.96); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        /* Stili per la stampa della verifica simulata */
+        @media print {
+            .no-print { display: none !important; }
+            body { background: white !important; }
+            .print-only { display: block !important; }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-amber-200 selection:text-amber-900">
+
+    <!-- Header & Navigazione -->
+    <header class="bg-white border-b border-amber-200/80 sticky top-0 z-30 shadow-sm no-print">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <!-- Brand -->
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center text-white shadow-md shadow-amber-500/20 shrink-0">
+                        <i data-lucide="book-open-check" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-display font-extrabold text-xl sm:text-2xl text-slate-900 tracking-tight leading-tight">
+                            Palestra di Grammatica
+                        </h1>
+                        <p class="text-xs sm:text-sm text-amber-800 font-medium">
+                            Analisi di Soggetto e Predicato
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Navigation Tabs -->
+                <nav class="flex p-1 bg-amber-100/70 rounded-xl border border-amber-200/60 overflow-x-auto" role="tablist">
+                    <button id="tab-training" onclick="switchTab('training')" class="tab-btn flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold transition-all bg-white text-amber-900 shadow-sm">
+                        <i data-lucide="dumbbell" class="w-4 h-4 text-amber-600"></i>
+                        <span>Allenamento</span>
+                    </button>
+                    <button id="tab-exam" onclick="switchTab('exam')" class="tab-btn flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+                        <i data-lucide="timer" class="w-4 h-4 text-orange-600"></i>
+                        <span>Verifica Simulata</span>
+                    </button>
+                    <button id="tab-rules" onclick="switchTab('rules')" class="tab-btn flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+                        <i data-lucide="lightbulb" class="w-4 h-4 text-teal-600"></i>
+                        <span>Ripasso Rapido</span>
+                    </button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+        <!-- ==================== SEZIONE 1: MODALITÀ ALLENAMENTO ==================== -->
+        <section id="view-training" class="fade-in">
+            <!-- Barra Statistiche e Progresso -->
+            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-amber-200/80 shadow-sm mb-6">
+                <div class="flex flex-wrap items-center justify-between gap-4 mb-3">
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs font-bold uppercase tracking-wider text-amber-700 bg-amber-100 px-2.5 py-1 rounded-md">
+                            Frase <span id="tr-current-num">1</span> di <span id="tr-total-num">24</span>
+                        </span>
+                        <span id="tr-difficulty-badge" class="text-xs font-semibold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-md">
+                            Base
+                        </span>
+                    </div>
+                    <div class="flex items-center gap-4 text-sm font-semibold">
+                        <div class="flex items-center gap-1.5 text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">
+                            <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                            <span>Punti: <span id="tr-score">0</span></span>
+                        </div>
+                        <div class="flex items-center gap-1.5 text-orange-700 bg-orange-50 px-3 py-1 rounded-full border border-orange-200" title="Risposte consecutive corrette">
+                            <i data-lucide="flame" class="w-4 h-4 fill-orange-500 text-orange-600"></i>
+                            <span>Serie: <span id="tr-streak">0</span></span>
+                        </div>
+                    </div>
+                </div>
+                <!-- Progress Bar -->
+                <div class="w-full h-2.5 bg-amber-100 rounded-full overflow-hidden">
+                    <div id="tr-progress-bar" class="h-full bg-gradient-to-r from-amber-500 to-orange-500 transition-all duration-500 rounded-full" style="width: 3%;"></div>
+                </div>
+            </div>
+
+            <!-- Card Esercizio -->
+            <div id="tr-exercise-card" class="bg-white rounded-3xl border border-amber-200 shadow-md overflow-hidden">
+                <!-- Frase da analizzare -->
+                <div class="bg-gradient-to-br from-amber-50 via-orange-50/50 to-amber-100/40 p-6 sm:p-8 border-b border-amber-200/70 text-center relative">
+                    <span class="inline-block text-xs font-bold uppercase tracking-widest text-amber-800/70 mb-2">
+                        Analizza la seguente frase
+                    </span>
+                    <p id="tr-sentence-text" class="font-display text-2xl sm:text-3xl font-bold text-slate-900 leading-snug">
+                        "Stanotte ha grandinato forte in campagna."
+                    </p>
+                    <button onclick="skipTrainingQuestion()" title="Salta questa frase" class="mt-4 inline-flex items-center gap-1 text-xs font-medium text-slate-500 hover:text-amber-700 transition-colors">
+                        <i data-lucide="shuffle" class="w-3.5 h-3.5"></i>
+                        <span>Cambia frase</span>
+                    </button>
+                </div>
+
+                <!-- Form Risposte -->
+                <div class="p-6 sm:p-8 space-y-6">
+                    <!-- Campi Analisi Soggetto e Predicato -->
+                    <div id="tr-verb-fields" class="space-y-6 fade-in">
+                        <!-- Step 1: Soggetto -->
+                        <div class="bg-slate-50/80 p-4 sm:p-5 rounded-2xl border border-slate-200/80 space-y-4">
+                            <div>
+                                <label class="block text-sm font-bold text-slate-800 mb-2">
+                                    1a. Tipo di Soggetto
+                                </label>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                    <button type="button" id="tr-subj-btn-mancante" onclick="selectSubjType('tr', 'mancante')" class="p-3 rounded-xl border-2 border-slate-200 bg-white text-slate-700 text-sm font-semibold hover:border-amber-400 transition-all text-left flex items-center gap-2">
+                                        <span class="w-2.5 h-2.5 rounded-full bg-rose-500 shrink-0"></span>
+                                        <span>Mancante <span class="text-xs font-normal text-slate-500">(impersonale)</span></span>
+                                    </button>
+                                    <button type="button" id="tr-subj-btn-partitivo" onclick="selectSubjType('tr', 'partitivo')" class="p-3 rounded-xl border-2 border-slate-200 bg-white text-slate-700 text-sm font-semibold hover:border-amber-400 transition-all text-left flex items-center gap-2">
+                                        <span class="w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0"></span>
+                                        <span>Partitivo <span class="text-xs font-normal text-slate-500">(del, dei, delle...)</span></span>
+                                    </button>
+                                    <button type="button" id="tr-subj-btn-sottinteso" onclick="selectSubjType('tr', 'sottinteso')" class="p-3 rounded-xl border-2 border-slate-200 bg-white text-slate-700 text-sm font-semibold hover:border-amber-400 transition-all text-left flex items-center gap-2">
+                                        <span class="w-2.5 h-2.5 rounded-full bg-indigo-500 shrink-0"></span>
+                                        <span>Sottinteso <span class="text-xs font-normal text-slate-500">(io, tu, noi...)</span></span>
+                                    </button>
+                                    <button type="button" id="tr-subj-btn-espresso" onclick="selectSubjType('tr', 'espresso')" class="p-3 rounded-xl border-2 border-slate-200 bg-white text-slate-700 text-sm font-semibold hover:border-amber-400 transition-all text-left flex items-center gap-2">
+                                        <span class="w-2.5 h-2.5 rounded-full bg-blue-500 shrink-0"></span>
+                                        <span>Nessuno di questi <span class="text-xs font-normal text-slate-500">(espresso)</span></span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div>
+                                <div class="flex items-center justify-between mb-1.5">
+                                    <label for="tr-subj-text" class="block text-sm font-bold text-slate-800">
+                                    1b. Scrivi il Soggetto
+                                </label>
+                                <button type="button" onclick="selectSubjType('tr', 'mancante')" class="text-xs font-semibold text-amber-700 hover:text-amber-900 underline">
+                                    Nessuno / Mancante
+                                </button>
+                            </div>
+                            <input type="text" id="tr-subj-text" placeholder="Es. il gatto di Giulia, io, delle coperte..." class="w-full p-3 rounded-xl border border-slate-300 bg-white text-slate-800 text-sm focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none disabled:bg-slate-100 disabled:text-slate-400 disabled:cursor-not-allowed">
+                            <p id="tr-subj-hint" class="text-xs text-slate-500 mt-1">
+                                    Se sottinteso, scrivi il pronome (es. "io", "noi"). Se mancante, il campo si disattiva automaticamente.
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Step 2: Predicato -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 bg-slate-50/80 p-4 sm:p-5 rounded-2xl border border-slate-200/80">
+                            <div>
+                                <label class="block text-sm font-bold text-slate-800 mb-1.5">
+                                    2a. Tipo di Predicato
+                                </label>
+                                <div class="grid grid-cols-2 gap-2.5">
+                                    <button type="button" id="tr-pred-verbale" onclick="selectPredType('tr', 'verbale')" class="p-3 rounded-xl border-2 border-slate-200 bg-white text-slate-700 text-sm font-semibold hover:border-amber-400 transition-all text-center">
+                                        Predicato Verbale
+                                    </button>
+                                    <button type="button" id="tr-pred-nominale" onclick="selectPredType('tr', 'nominale')" class="p-3 rounded-xl border-2 border-slate-200 bg-white text-slate-700 text-sm font-semibold hover:border-amber-400 transition-all text-center">
+                                        Predicato Nominale
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label for="tr-pred-text" class="block text-sm font-bold text-slate-800 mb-1.5">
+                                    2b. Scrivi il Predicato
+                                </label>
+                                <input type="text" id="tr-pred-text" placeholder="Es. ha grandinato, è molto pigro, visitavano..." class="w-full p-3 rounded-xl border border-slate-300 bg-white text-slate-800 text-sm focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none">
+                                <p class="text-xs text-slate-500 mt-1">
+                                    Nel predicato nominale includi copula + parte nominale.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Box Feedback -->
+                    <div id="tr-feedback-box" class="hidden rounded-2xl p-5 border-2 pop-in"></div>
+
+                    <!-- Azioni -->
+                    <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2">
+                        <button type="button" id="tr-btn-check" onclick="checkTrainingAnswer()" class="w-full sm:w-auto flex-1 bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700 text-white font-bold py-3.5 px-6 rounded-xl shadow-md shadow-amber-600/20 transition-all flex items-center justify-center gap-2">
+                            <i data-lucide="check-circle" class="w-5 h-5"></i>
+                            <span>Verifica Risposta</span>
+                        </button>
+                        <button type="button" id="tr-btn-next" onclick="nextTrainingQuestion()" class="hidden w-full sm:w-auto flex-1 bg-slate-900 hover:bg-slate-800 text-white font-bold py-3.5 px-6 rounded-xl shadow-md transition-all flex items-center justify-center gap-2">
+                            <span>Prossima Frase</span>
+                            <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Riepilogo Sessione Allenamento (se completato tutto il mazzo) -->
+            <div id="tr-summary-card" class="hidden bg-white rounded-3xl border border-amber-200 shadow-md p-6 sm:p-8 text-center space-y-6 fade-in">
+                <div class="w-16 h-16 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center mx-auto">
+                    <i data-lucide="trophy" class="w-9 h-9"></i>
+                </div>
+                <div>
+                    <h2 class="font-display text-2xl font-extrabold text-slate-900">Allenamento Completato!</h2>
+                    <p class="text-slate-600 mt-1">Hai completato tutte le frasi del database.</p>
+                </div>
+                <div class="grid grid-cols-2 gap-4 max-w-md mx-auto">
+                    <div class="bg-emerald-50 border border-emerald-200 p-4 rounded-2xl">
+                        <div class="text-2xl font-extrabold text-emerald-700" id="tr-final-score">0</div>
+                        <div class="text-xs font-semibold text-emerald-800 uppercase">Risposte Corrette</div>
+                    </div>
+                    <div class="bg-rose-50 border border-rose-200 p-4 rounded-2xl">
+                        <div class="text-2xl font-extrabold text-rose-700" id="tr-final-errors">0</div>
+                        <div class="text-xs font-semibold text-rose-800 uppercase">Da Ripassare</div>
+                    </div>
+                </div>
+                <div class="flex flex-wrap justify-center gap-3">
+                    <button id="tr-btn-review-errors" onclick="startErrorReview()" class="hidden bg-orange-600 hover:bg-orange-700 text-white font-bold py-3 px-6 rounded-xl transition-all">
+                        Ripassa solo gli errori
+                    </button>
+                    <button onclick="resetTraining()" class="bg-slate-900 hover:bg-slate-800 text-white font-bold py-3 px-6 rounded-xl transition-all">
+                        Ricomincia da capo
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== SEZIONE 2: VERIFICA SIMULATA ==================== -->
+        <section id="view-exam" class="hidden fade-in">
+            <!-- Schermata Iniziale Verifica -->
+            <div id="ex-intro" class="bg-white rounded-3xl border border-amber-200 shadow-md p-6 sm:p-10 text-center max-w-2xl mx-auto">
+                <div class="w-16 h-16 rounded-2xl bg-orange-100 text-orange-600 flex items-center justify-center mx-auto mb-4">
+                    <i data-lucide="clipboard-check" class="w-8 h-8"></i>
+                </div>
+                <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900">
+                    Verifica Simulata (10 Frasi)
+                </h2>
+                <p class="text-slate-600 mt-2 max-w-lg mx-auto">
+                    Mettiti alla prova con 10 frasi estratte a caso. Non riceverai aiuti durante la prova: al termine otterrai il <strong>voto in decimi</strong> e il report completo da consegnare o stampare.
+                </p>
+
+                <div class="mt-6 max-w-sm mx-auto text-left">
+                    <label for="ex-student-name" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                        Nome e Cognome Studente (opzionale)
+                    </label>
+                    <input type="text" id="ex-student-name" placeholder="Es. Giulia Rossi - 2ª B" class="w-full p-3 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-orange-500 outline-none">
+                </div>
+
+                <div class="mt-6 flex flex-wrap items-center justify-center gap-4 text-xs font-semibold text-slate-500">
+                    <span class="flex items-center gap-1.5 bg-slate-100 px-3 py-1.5 rounded-lg">
+                        <i data-lucide="list-checks" class="w-4 h-4 text-orange-600"></i> 10 quesiti misti
+                    </span>
+                    <span class="flex items-center gap-1.5 bg-slate-100 px-3 py-1.5 rounded-lg">
+                        <i data-lucide="clock" class="w-4 h-4 text-orange-600"></i> Cronometro attivo
+                    </span>
+                    <span class="flex items-center gap-1.5 bg-slate-100 px-3 py-1.5 rounded-lg">
+                        <i data-lucide="printer" class="w-4 h-4 text-orange-600"></i> Report esportabile
+                    </span>
+                </div>
+
+                <button onclick="startExam()" class="mt-8 w-full sm:w-auto bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-700 hover:to-amber-700 text-white font-bold py-3.5 px-8 rounded-xl shadow-lg shadow-orange-600/20 transition-all inline-flex items-center justify-center gap-2">
+                    <i data-lucide="play" class="w-5 h-5 fill-white"></i>
+                    <span>Inizia la Verifica</span>
+                </button>
+            </div>
+
+            <!-- Esecuzione Verifica -->
+            <div id="ex-active" class="hidden space-y-6">
+                <!-- Header Verifica -->
+                <div class="bg-white rounded-2xl p-4 border border-amber-200 shadow-sm flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <span class="font-display font-bold text-slate-900">
+                            Domanda <span id="ex-q-num" class="text-orange-600">1</span> / 10
+                        </span>
+                    </div>
+                    <div class="flex items-center gap-2 font-mono text-sm font-bold text-slate-700 bg-slate-100 px-3 py-1.5 rounded-lg">
+                        <i data-lucide="timer" class="w-4 h-4 text-orange-600"></i>
+                        <span id="ex-timer">00:00</span>
+                    </div>
+                </div>
+
+                <!-- Card Domanda Verifica -->
+                <div class="bg-white rounded-3xl border border-amber-200 shadow-md overflow-hidden">
+                    <div class="bg-slate-900 text-white p-6 sm:p-8 text-center">
+                        <span class="text-xs uppercase tracking-widest text-amber-400 font-bold">Quesito <span id="ex-q-badge">1</span></span>
+                        <p id="ex-sentence-text" class="font-display text-xl sm:text-2xl font-bold mt-2">
+                            "..."
+                        </p>
+                    </div>
+
+                    <div class="p-6 sm:p-8 space-y-6">
+                        <!-- Campi Analisi Verifica -->
+                        <div id="ex-verb-fields" class="space-y-5">
+                            <div class="bg-slate-50/80 p-4 rounded-2xl border border-slate-200/80 space-y-4">
+                                <div>
+                                    <label class="block text-sm font-bold text-slate-800 mb-2">1a. Tipo di Soggetto</label>
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                        <button type="button" id="ex-subj-btn-mancante" onclick="selectSubjType('ex', 'mancante')" class="p-2.5 rounded-xl border-2 border-slate-200 bg-white text-slate-700 text-sm font-semibold text-left flex items-center gap-2">
+                                            <span class="w-2 h-2 rounded-full bg-rose-500 shrink-0"></span>
+                                            <span>Mancante</span>
+                                        </button>
+                                        <button type="button" id="ex-subj-btn-partitivo" onclick="selectSubjType('ex', 'partitivo')" class="p-2.5 rounded-xl border-2 border-slate-200 bg-white text-slate-700 text-sm font-semibold text-left flex items-center gap-2">
+                                            <span class="w-2 h-2 rounded-full bg-amber-500 shrink-0"></span>
+                                            <span>Partitivo</span>
+                                        </button>
+                                        <button type="button" id="ex-subj-btn-sottinteso" onclick="selectSubjType('ex', 'sottinteso')" class="p-2.5 rounded-xl border-2 border-slate-200 bg-white text-slate-700 text-sm font-semibold text-left flex items-center gap-2">
+                                            <span class="w-2 h-2 rounded-full bg-indigo-500 shrink-0"></span>
+                                            <span>Sottinteso</span>
+                                        </button>
+                                        <button type="button" id="ex-subj-btn-espresso" onclick="selectSubjType('ex', 'espresso')" class="p-2.5 rounded-xl border-2 border-slate-200 bg-white text-slate-700 text-sm font-semibold text-left flex items-center gap-2">
+                                            <span class="w-2 h-2 rounded-full bg-blue-500 shrink-0"></span>
+                                            <span>Nessuno di questi (espresso)</span>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="flex justify-between mb-1.5">
+                                        <label class="block text-sm font-bold text-slate-800">1b. Scrivi il Soggetto</label>
+                                        <button type="button" onclick="selectSubjType('ex', 'mancante')" class="text-xs font-semibold text-orange-700 underline">Nessuno / Mancante</button>
+                                    </div>
+                                    <input type="text" id="ex-subj-text" placeholder="Scrivi il soggetto..." class="w-full p-3 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-orange-500 disabled:bg-slate-100 disabled:text-slate-400 disabled:cursor-not-allowed">
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 bg-slate-50/80 p-4 rounded-2xl border border-slate-200/80">
+                                <div>
+                                    <label class="block text-sm font-bold text-slate-800 mb-1.5">2a. Tipo di Predicato</label>
+                                    <div class="grid grid-cols-2 gap-2">
+                                        <button type="button" id="ex-pred-verbale" onclick="selectPredType('ex', 'verbale')" class="p-3 rounded-xl border-2 border-slate-200 bg-white text-slate-700 text-sm font-semibold text-center">
+                                            Verbale
+                                        </button>
+                                        <button type="button" id="ex-pred-nominale" onclick="selectPredType('ex', 'nominale')" class="p-3 rounded-xl border-2 border-slate-200 bg-white text-slate-700 text-sm font-semibold text-center">
+                                            Nominale
+                                        </button>
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-bold text-slate-800 mb-1.5">2b. Scrivi il Predicato</label>
+                                    <input type="text" id="ex-pred-text" placeholder="Scrivi il predicato..." class="w-full p-3 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-orange-500">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex justify-end pt-2">
+                            <button type="button" onclick="submitExamQuestion()" class="w-full sm:w-auto bg-slate-900 hover:bg-slate-800 text-white font-bold py-3.5 px-8 rounded-xl shadow-md transition-all flex items-center justify-center gap-2">
+                                <span id="ex-btn-label">Conferma e Prosegui</span>
+                                <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Risultati Verifica -->
+            <div id="ex-results" class="hidden space-y-6 fade-in">
+                <div class="bg-white rounded-3xl border border-amber-200 shadow-md p-6 sm:p-8">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 border-b border-slate-100 pb-6">
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-wider text-orange-600 bg-orange-50 px-3 py-1 rounded-full">
+                                Esito Verifica Simulata
+                            </span>
+                            <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2" id="ex-res-title">
+                                Risultato Finale
+                            </h2>
+                            <p class="text-sm text-slate-500 mt-1" id="ex-res-meta">
+                                Tempo impiegato: 00:00
+                            </p>
+                        </div>
+
+                        <div class="flex items-center gap-4 bg-amber-50 border border-amber-200 px-6 py-4 rounded-2xl">
+                            <div class="text-center">
+                                <div class="text-xs font-bold uppercase text-amber-800">Voto</div>
+                                <div class="font-display text-4xl font-extrabold text-amber-600" id="ex-res-grade">8.5 / 10</div>
+                            </div>
+                            <div class="h-10 w-px bg-amber-200"></div>
+                            <div class="text-center">
+                                <div class="text-xs font-bold uppercase text-slate-500">Corrette</div>
+                                <div class="font-display text-2xl font-bold text-slate-800"><span id="ex-res-correct">0</span>/10</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Pulsanti Esportazione -->
+                    <div class="flex flex-wrap gap-3 py-4 no-print">
+                        <button onclick="copyExamReport()" class="inline-flex items-center gap-2 bg-amber-100 hover:bg-amber-200 text-amber-900 font-semibold text-sm px-4 py-2.5 rounded-xl transition-colors">
+                            <i data-lucide="copy" class="w-4 h-4"></i>
+                            <span>Copia report per l'insegnante</span>
+                        </button>
+                        <button onclick="window.print()" class="inline-flex items-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-sm px-4 py-2.5 rounded-xl transition-colors">
+                            <i data-lucide="printer" class="w-4 h-4"></i>
+                            <span>Stampa / Salva PDF</span>
+                        </button>
+                        <button onclick="resetExam()" class="inline-flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm px-4 py-2.5 rounded-xl transition-colors ml-auto">
+                            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                            <span>Nuova Verifica</span>
+                        </button>
+                    </div>
+
+                    <!-- Messaggio copia -->
+                    <div id="ex-copy-toast" class="hidden mb-4 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-medium">
+                        Report copiato negli appunti! Ora puoi incollarlo su Registro Elettronico, Classroom o email.
+                    </div>
+
+                    <!-- Tabella Dettaglio Risposte -->
+                    <div class="space-y-4 mt-4" id="ex-results-list"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== SEZIONE 3: RIPASSO RAPIDO ==================== -->
+        <section id="view-rules" class="hidden space-y-6 fade-in">
+            <div class="bg-white rounded-3xl border border-amber-200 shadow-sm p-6 sm:p-8">
+                <h2 class="font-display text-2xl font-extrabold text-slate-900 flex items-center gap-2.5">
+                    <i data-lucide="book-open" class="w-6 h-6 text-amber-600"></i>
+                    <span>Guida Rapida all'Analisi Logica</span>
+                </h2>
+                <p class="text-slate-600 text-sm mt-1">
+                    Consulta questi schemi prima di iniziare gli esercizi o la verifica simulata.
+                </p>
+
+                <!-- Blocco 1: Il Soggetto -->
+                <div class="mt-6 space-y-4">
+                    <h3 class="font-display text-lg font-bold text-amber-900 bg-amber-100/70 px-4 py-2 rounded-xl inline-block">
+                        1. Le 4 tipologie di Soggetto
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/50">
+                            <div class="font-bold text-slate-900 flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span>
+                                Soggetto Espresso ("Nessuno di questi")
+                            </div>
+                            <p class="text-sm text-slate-600 mt-1">
+                                È presente esplicitamente nella frase (un nome, un pronome, ecc.). Attenzione: può trovarsi anche <strong>dopo il verbo</strong>!
+                            </p>
+                            <div class="mt-2 text-xs bg-white p-2.5 rounded-lg border border-slate-200 text-slate-700">
+                                Es: <em>"<strong>Il gatto di Giulia</strong> è molto pigro."</em> / <em>"Dietro la siepe si nascondeva <strong>un riccio</strong>."</em>
+                            </div>
+                        </div>
+
+                        <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/50">
+                            <div class="font-bold text-slate-900 flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span>
+                                Soggetto Sottinteso
+                            </div>
+                            <p class="text-sm text-slate-600 mt-1">
+                                Non è scritto nella frase, ma si ricava facilmente dalla desinenza del verbo (<em>io, tu, egli, noi, voi, essi</em>).
+                            </p>
+                            <div class="mt-2 text-xs bg-white p-2.5 rounded-lg border border-slate-200 text-slate-700">
+                                Es: <em>"Sabato andremo al cinema con gli amici."</em> → Soggetto: <strong>noi</strong> (sottinteso).
+                            </div>
+                        </div>
+
+                        <div class="p-4 rounded-2xl border border-amber-300 bg-amber-50/40">
+                            <div class="font-bold text-amber-950 flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+                                Soggetto Partitivo
+                            </div>
+                            <p class="text-sm text-slate-700 mt-1">
+                                È preceduto dagli articoli partitivi (<em>del, dello, della, dei, degli, delle</em>) con il significato di <strong>"un po' di / alcuni"</strong>.
+                            </p>
+                            <div class="mt-2 text-xs bg-white p-2.5 rounded-lg border border-amber-200 text-slate-800">
+                                Es: <em>"<strong>Dei turisti stranieri</strong> visitavano il museo egizio."</em> (= Alcuni turisti).
+                            </div>
+                        </div>
+
+                        <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/50">
+                            <div class="font-bold text-slate-900 flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+                                Soggetto Mancante (Frasi Impersonali)
+                            </div>
+                            <p class="text-sm text-slate-600 mt-1">
+                                Non esiste alcun soggetto grammaticale. Accade con i <strong>verbi atmosferici</strong> (<em>grandina, tuona</em>) o costruzioni impersonali (<em>si racconta, occorre</em>).
+                            </p>
+                            <div class="mt-2 text-xs bg-white p-2.5 rounded-lg border border-slate-200 text-slate-700">
+                                Es: <em>"Stanotte <strong>ha grandinato</strong> forte."</em> / <em>"<strong>Si racconta</strong> che il castello sia stregato."</em>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Box Trabocchetto Partitivo -->
+                    <div class="bg-orange-50 border-l-4 border-orange-500 p-4 rounded-r-2xl text-sm">
+                        <p class="font-bold text-orange-950 flex items-center gap-1.5">
+                            <i data-lucide="alert-triangle" class="w-4 h-4 text-orange-600"></i>
+                            Attenzione al trabocchetto!
+                        </p>
+                        <p class="text-orange-900 mt-1">
+                            Non confondere il <strong>Soggetto partitivo</strong> con il <strong>Complemento oggetto partitivo</strong>!
+                            <br>• <em>"Nell'armadio ci sono <strong>delle coperte di lana</strong>"</em> → Soggetto partitivo (chi compie/subisce l'azione di trovarsi nell'armadio?).
+                            <br>• <em>"(Io) Ho raccolto <strong>delle fragole mature</strong> nell'orto"</em> → Il soggetto è <strong>io</strong> (sottinteso); <em>delle fragole mature</em> risponde alla domanda "che cosa?" ed è complemento oggetto!
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Blocco 2: Predicato -->
+                <div class="mt-8 space-y-4">
+                    <h3 class="font-display text-lg font-bold text-teal-900 bg-teal-100/70 px-4 py-2 rounded-xl inline-block">
+                        2. Predicato Verbale vs Predicato Nominale
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/50">
+                            <div class="font-bold text-slate-900">Predicato Verbale (PV)</div>
+                            <p class="text-sm text-slate-600 mt-1">
+                                È formato da un qualsiasi verbo che indica un'azione o uno stato. Anche il verbo <strong>essere</strong> forma PV quando significa <em>"esistere, trovarsi, appartenere"</em>.
+                            </p>
+                            <div class="mt-2 text-xs bg-white p-2.5 rounded-lg border border-slate-200 text-slate-700">
+                                Es: <em>"Nell'armadio <strong>ci sono</strong> (= si trovano) delle coperte di lana."</em>
+                            </div>
+                        </div>
+                        <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/50">
+                            <div class="font-bold text-slate-900">Predicato Nominale (PN)</div>
+                            <p class="text-sm text-slate-600 mt-1">
+                                È formato da <strong>copula</strong> (verbo <em>essere</em> o verbi copulativi come <em>sembrare, diventare, parere</em>) + <strong>parte nominale</strong> (aggettivo o nome).
+                            </p>
+                            <div class="mt-2 text-xs bg-white p-2.5 rounded-lg border border-slate-200 text-slate-700">
+                                Es: <em>"Questa minestra <strong>è bollente</strong>."</em> / <em>"La strada <strong>sembrava infinita</strong>."</em>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-amber-200/60 py-4 text-center text-xs text-slate-500 no-print">
+        Palestra di Grammatica • Strumento didattico interattivo per l'analisi logica
+    </footer>
+
+    <!-- ==================== JAVASCRIPT LOGIC ==================== -->
+    <script>
+        // Database completo di 24 frasi inedite (tutte con predicato esplicito, nessuna frase della verifica)
+        const SENTENCES_DB = [
+            {
+                id: 1,
+                text: "Stanotte ha grandinato forte in campagna.",
+                difficulty: "Base",
+                subjType: "mancante",
+                subjText: ["nessuno", "mancante", "assente", "non presente frase impersonale", ""],
+                displaySubj: "Nessuno (Mancante)",
+                predText: ["ha grandinato"],
+                displayPred: "ha grandinato",
+                predType: "verbale",
+                explanation: "Il verbo 'grandinare' è atmosferico e impersonale: non ha alcun soggetto (mancante) ed è un predicato verbale."
+            },
+            {
+                id: 2,
+                text: "Ho raccolto delle fragole mature nell'orto.",
+                difficulty: "Intermedio",
+                subjType: "sottinteso",
+                subjText: ["io"],
+                displaySubj: "io (Sottinteso)",
+                predText: ["ho raccolto"],
+                displayPred: "ho raccolto",
+                predType: "verbale",
+                explanation: "Attenzione al trabocchetto! Il soggetto è 'io' (sottinteso). 'Delle fragole mature' risponde alla domanda 'che cosa?' ed è complemento oggetto partitivo, non soggetto."
+            },
+            {
+                id: 3,
+                text: "Il gatto di Giulia è molto pigro.",
+                difficulty: "Base",
+                subjType: "espresso",
+                subjText: ["il gatto di giulia", "il gatto", "gatto"],
+                displaySubj: "il gatto (di Giulia) (Espresso)",
+                predText: ["è molto pigro", "e molto pigro", "è pigro", "e pigro"],
+                displayPred: "è molto pigro",
+                predType: "nominale",
+                explanation: "'Il gatto (di Giulia)' è il soggetto espresso. 'È molto pigro' è predicato nominale perché formato dalla copula 'è' + l'aggettivo 'molto pigro'."
+            },
+            {
+                id: 4,
+                text: "Sabato andremo al cinema con gli amici.",
+                difficulty: "Base",
+                subjType: "sottinteso",
+                subjText: ["noi"],
+                displaySubj: "noi (Sottinteso)",
+                predText: ["andremo"],
+                displayPred: "andremo",
+                predType: "verbale",
+                explanation: "Dalla desinenza del verbo 'andremo' ricaviamo il soggetto sottinteso 'noi'. Il predicato è verbale."
+            },
+            {
+                id: 5,
+                text: "Pare strano che il treno sia in ritardo.",
+                difficulty: "Avanzato",
+                subjType: "mancante",
+                subjText: ["nessuno", "mancante", "assente", "non presente frase impersonale", ""],
+                displaySubj: "Nessuno / Mancante nella reggente",
+                predText: ["pare strano"],
+                displayPred: "pare strano",
+                predType: "nominale",
+                explanation: "La reggente 'Pare strano' è costruita impersonalmente (soggetto mancante nella principale, retto dalla subordinata soggettiva). 'Pare' è un verbo copulativo: insieme a 'strano' forma un predicato nominale."
+            },
+            {
+                id: 6,
+                text: "Dell'acqua fredda scendeva dalla roccia.",
+                difficulty: "Intermedio",
+                subjType: "partitivo",
+                subjText: ["dellacqua fredda", "dell'acqua fredda", "dellacqua", "dell'acqua", "acqua fredda", "acqua"],
+                displaySubj: "dell'acqua fredda (Partitivo)",
+                predText: ["scendeva"],
+                displayPred: "scendeva",
+                predType: "verbale",
+                explanation: "'Dell'acqua fredda' equivale a 'un po' di acqua fredda' e compie l'azione di scendere: è dunque un soggetto partitivo."
+            },
+            {
+                id: 7,
+                text: "I musicisti dell'orchestra provano il brano finale.",
+                difficulty: "Base",
+                subjType: "espresso",
+                subjText: ["i musicisti dellorchestra", "i musicisti dell'orchestra", "i musicisti", "musicisti"],
+                displaySubj: "i musicisti (dell'orchestra) (Espresso)",
+                predText: ["provano"],
+                displayPred: "provano",
+                predType: "verbale",
+                explanation: "'I musicisti' è il soggetto espresso. 'Provano' è un predicato verbale."
+            },
+            {
+                id: 8,
+                text: "Questa minestra di verdure è bollente.",
+                difficulty: "Base",
+                subjType: "espresso",
+                subjText: ["questa minestra di verdure", "questa minestra", "minestra"],
+                displaySubj: "questa minestra (di verdure) (Espresso)",
+                predText: ["è bollente", "e bollente"],
+                displayPred: "è bollente",
+                predType: "nominale",
+                explanation: "'Questa minestra' è il soggetto espresso. 'È bollente' (copula 'è' + aggettivo 'bollente') è predicato nominale."
+            },
+            {
+                id: 9,
+                text: "Si racconta che il castello sia stregato.",
+                difficulty: "Avanzato",
+                subjType: "mancante",
+                subjText: ["nessuno", "mancante", "assente", "non presente frase impersonale", ""],
+                displaySubj: "Nessuno / Mancante nella reggente",
+                predText: ["si racconta"],
+                displayPred: "si racconta",
+                predType: "verbale",
+                explanation: "Il 'si' impersonale rende il verbo 'si racconta' privo di soggetto nella proposizione principale (soggetto mancante)."
+            },
+            {
+                id: 10,
+                text: "Hai già prenotato i biglietti per il concerto?",
+                difficulty: "Base",
+                subjType: "sottinteso",
+                subjText: ["tu"],
+                displaySubj: "tu (Sottinteso)",
+                predText: ["hai prenotato", "hai già prenotato", "hai gia prenotato"],
+                displayPred: "hai prenotato",
+                predType: "verbale",
+                explanation: "Il soggetto è 'tu' (sottinteso) e 'hai prenotato' è predicato verbale."
+            },
+            {
+                id: 11,
+                text: "Dei turisti stranieri visitavano il museo egizio.",
+                difficulty: "Intermedio",
+                subjType: "partitivo",
+                subjText: ["dei turisti stranieri", "dei turisti", "turisti stranieri", "turisti"],
+                displaySubj: "dei turisti stranieri (Partitivo)",
+                predText: ["visitavano"],
+                displayPred: "visitavano",
+                predType: "verbale",
+                explanation: "'Dei turisti stranieri' equivale ad 'alcuni turisti stranieri' e compie l'azione di visitare: è un soggetto partitivo."
+            },
+            {
+                id: 12,
+                text: "La sorella di Marco diventerà un'ottima dottoressa.",
+                difficulty: "Intermedio",
+                subjType: "espresso",
+                subjText: ["la sorella di marco", "la sorella", "sorella"],
+                displaySubj: "la sorella (di Marco) (Espresso)",
+                predText: ["diventerà unottima dottoressa", "diventerà un'ottima dottoressa", "diventera unottima dottoressa", "diventerà una dottoressa", "diventerà dottoressa"],
+                displayPred: "diventerà un'ottima dottoressa",
+                predType: "nominale",
+                explanation: "'La sorella (di Marco)' è soggetto espresso. 'Diventerà un'ottima dottoressa' è predicato nominale (verbo copulativo 'diventerà' + parte nominale 'un'ottima dottoressa')."
+            },
+            {
+                id: 13,
+                text: "Nell'armadio ci sono delle coperte di lana.",
+                difficulty: "Avanzato",
+                subjType: "partitivo",
+                subjText: ["delle coperte di lana", "delle coperte", "coperte di lana", "coperte"],
+                displaySubj: "delle coperte (di lana) (Partitivo)",
+                predText: ["ci sono", "sono"],
+                displayPred: "ci sono",
+                predType: "verbale",
+                explanation: "Doppio trabocchetto! 'Delle coperte di lana' (= alcune coperte) è il soggetto partitivo posto dopo il verbo. Inoltre 'ci sono' significa 'si trovano/esistono', quindi il verbo essere ha significato proprio ed è Predicato Verbale!"
+            },
+            {
+                id: 14,
+                text: "In autunno tuona spesso lungo la costa.",
+                difficulty: "Base",
+                subjType: "mancante",
+                subjText: ["nessuno", "mancante", "assente", "non presente frase impersonale", ""],
+                displaySubj: "Nessuno (Mancante)",
+                predText: ["tuona"],
+                displayPred: "tuona",
+                predType: "verbale",
+                explanation: "'Tuona' è un verbo atmosferico impersonale: il soggetto è mancante e il predicato è verbale."
+            },
+            {
+                id: 15,
+                text: "La strada di montagna sembrava infinita.",
+                difficulty: "Intermedio",
+                subjType: "espresso",
+                subjText: ["la strada di montagna", "la strada", "strada"],
+                displaySubj: "la strada (di montagna) (Espresso)",
+                predText: ["sembrava infinita"],
+                displayPred: "sembrava infinita",
+                predType: "nominale",
+                explanation: "'Sembrare' è un verbo copulativo (funziona come il verbo essere): insieme all'aggettivo 'infinita' forma un predicato nominale."
+            },
+            {
+                id: 16,
+                text: "Avete portato l'ombrello nello zaino?",
+                difficulty: "Base",
+                subjType: "sottinteso",
+                subjText: ["voi"],
+                displaySubj: "voi (Sottinteso)",
+                predText: ["avete portato"],
+                displayPred: "avete portato",
+                predType: "verbale",
+                explanation: "Il soggetto è 'voi' (sottinteso) e 'avete portato' è un predicato verbale."
+            },
+            {
+                id: 17,
+                text: "La maestra Elena spiega la lezione di storia.",
+                difficulty: "Base",
+                subjType: "espresso",
+                subjText: ["la maestra elena", "maestra elena", "elena", "la maestra"],
+                displaySubj: "la maestra Elena (Espresso)",
+                predText: ["spiega"],
+                displayPred: "spiega",
+                predType: "verbale",
+                explanation: "'La maestra Elena' è il soggetto espresso; 'spiega' è predicato verbale."
+            },
+            {
+                id: 18,
+                text: "Dietro la siepe si nascondeva un riccio.",
+                difficulty: "Intermedio",
+                subjType: "espresso",
+                subjText: ["un riccio", "riccio"],
+                displaySubj: "un riccio (Espresso)",
+                predText: ["si nascondeva"],
+                displayPred: "si nascondeva",
+                predType: "verbale",
+                explanation: "Il soggetto espresso 'un riccio' si trova dopo il predicato verbale 'si nascondeva' (è lui che compie l'azione di nascondersi)."
+            },
+            {
+                id: 19,
+                text: "Occorre studiare con attenzione ogni capitolo.",
+                difficulty: "Avanzato",
+                subjType: "mancante",
+                subjText: ["nessuno", "mancante", "assente", "non presente frase impersonale", ""],
+                displaySubj: "Nessuno / Mancante nella reggente",
+                predText: ["occorre"],
+                displayPred: "occorre",
+                predType: "verbale",
+                explanation: "'Occorrere' (nel senso di 'essere necessario') è usato impersonalmente: nella frase principale il soggetto è mancante e 'occorre' è predicato verbale."
+            },
+            {
+                id: 20,
+                text: "Delle foglie secche coprivano il sentiero del bosco.",
+                difficulty: "Intermedio",
+                subjType: "partitivo",
+                subjText: ["delle foglie secche", "delle foglie", "foglie secche", "foglie"],
+                displaySubj: "delle foglie secche (Partitivo)",
+                predText: ["coprivano"],
+                displayPred: "coprivano",
+                predType: "verbale",
+                explanation: "'Delle foglie secche' significa 'alcune foglie secche' e compie l'azione di coprire: è un soggetto partitivo."
+            },
+            {
+                id: 21,
+                text: "Il nuovo allenatore sembra davvero preparato.",
+                difficulty: "Intermedio",
+                subjType: "espresso",
+                subjText: ["il nuovo allenatore", "lallenatore", "l'allenatore", "allenatore"],
+                displaySubj: "il nuovo allenatore (Espresso)",
+                predText: ["sembra davvero preparato", "sembra preparato"],
+                displayPred: "sembra davvero preparato",
+                predType: "nominale",
+                explanation: "'Sembrare' è un verbo copulativo: unito alla parte nominale 'davvero preparato' forma un predicato nominale."
+            },
+            {
+                id: 22,
+                text: "A merenda mangeremo dello yogurt alla frutta.",
+                difficulty: "Intermedio",
+                subjType: "sottinteso",
+                subjText: ["noi"],
+                displaySubj: "noi (Sottinteso)",
+                predText: ["mangeremo"],
+                displayPred: "mangeremo",
+                predType: "verbale",
+                explanation: "Attenzione! Il soggetto è 'noi' (sottinteso). 'Dello yogurt alla frutta' risponde alla domanda 'che cosa?' ed è complemento oggetto partitivo."
+            },
+            {
+                id: 23,
+                text: "Chi ha spento la luce in corridoio?",
+                difficulty: "Intermedio",
+                subjType: "espresso",
+                subjText: ["chi"],
+                displaySubj: "chi (Espresso)",
+                predText: ["ha spento"],
+                displayPred: "ha spento",
+                predType: "verbale",
+                explanation: "Il pronome interrogativo 'chi' è espresso nella frase e compie l'azione di spegnere: è il soggetto espresso."
+            },
+            {
+                id: 24,
+                text: "Quel quaderno a quadretti è tuo.",
+                difficulty: "Intermedio",
+                subjType: "espresso",
+                subjText: ["quel quaderno a quadretti", "quel quaderno", "quaderno"],
+                displaySubj: "quel quaderno (a quadretti) (Espresso)",
+                predText: ["è tuo", "e tuo"],
+                displayPred: "è tuo",
+                predType: "nominale",
+                explanation: "'È tuo' è predicato nominale, formato dalla copula 'è' e dal pronome possessivo 'tuo' in funzione di parte nominale."
+            }
+        ];
+
+        // ==================== STATO APPLICAZIONE ====================
+        const state = {
+            currentTab: 'training',
+            // Stato Allenamento
+            trDeck: [],
+            trIndex: 0,
+            trScore: 0,
+            trStreak: 0,
+            trErrors: [],
+            trSubjType: '', // 'mancante' | 'partitivo' | 'sottinteso' | 'espresso'
+            trPredType: '', // 'verbale' | 'nominale'
+            trAnswered: false,
+
+            // Stato Verifica Simulata
+            exDeck: [],
+            exIndex: 0,
+            exAnswers: [],
+            exSubjType: '',
+            exPredType: '',
+            exTimerInterval: null,
+            exSeconds: 0
+        };
+
+        // ==================== INIZIALIZZAZIONE ====================
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            initTraining();
+        });
+
+        function shuffleArray(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function normalizeStr(str) {
+            return (str || "")
+                .toLowerCase()
+                .trim()
+                .replace(/[.,\/#!$%\^&\*;:{}=\-_`~()?""'']/g, "")
+                .replace(/\s+/g, " ");
+        }
+
+        // ==================== NAVIGAZIONE SCHEDE ====================
+        function switchTab(tab) {
+            state.currentTab = tab;
+            ['training', 'exam', 'rules'].forEach(t => {
+                const view = document.getElementById(`view-${t}`);
+                const btn = document.getElementById(`tab-${t}`);
+                if (t === tab) {
+                    view.classList.remove('hidden');
+                    btn.classList.add('bg-white', 'text-amber-900', 'shadow-sm');
+                    btn.classList.remove('text-slate-600');
+                } else {
+                    view.classList.add('hidden');
+                    btn.classList.remove('bg-white', 'text-amber-900', 'shadow-sm');
+                    btn.classList.add('text-slate-600');
+                }
+            });
+            lucide.createIcons();
+        }
+
+        // ==================== CONTROLLI FORM CONDIVISI ====================
+        function selectSubjType(prefix, type) {
+            if (prefix === 'tr' && state.trAnswered) return;
+            if (prefix === 'tr') state.trSubjType = type;
+            else state.exSubjType = type;
+
+            const types = ['mancante', 'partitivo', 'sottinteso', 'espresso'];
+            types.forEach(t => {
+                const btn = document.getElementById(`${prefix}-subj-btn-${t}`);
+                if (!btn) return;
+                if (t === type) {
+                    btn.className = "p-3 rounded-xl border-2 border-amber-500 bg-amber-50 text-amber-950 text-sm font-bold transition-all text-left flex items-center gap-2 shadow-sm";
+                } else {
+                    btn.className = "p-3 rounded-xl border-2 border-slate-200 bg-white text-slate-700 text-sm font-semibold hover:border-amber-400 transition-all text-left flex items-center gap-2";
+                }
+            });
+
+            const input = document.getElementById(`${prefix}-subj-text`);
+            const hint = document.getElementById(`${prefix}-subj-hint`);
+
+            if (type === 'mancante') {
+                input.value = "Non presente (frase impersonale)";
+                input.disabled = true;
+                if (hint) hint.textContent = "Hai scelto 'Mancante': il campo del soggetto è disattivato automaticamente.";
+            } else {
+                input.disabled = false;
+                if (input.value === "Non presente (frase impersonale)") {
+                    input.value = "";
+                }
+                if (hint) {
+                    if (type === 'sottinteso') {
+                        hint.textContent = "Suggerimento: scrivi il pronome personale sottinteso (es. io, tu, egli, noi, voi, essi).";
+                    } else if (type === 'partitivo') {
+                        hint.textContent = "Suggerimento: scrivi il soggetto introdotto da del, dello, della, dei, degli, delle.";
+                    } else {
+                        hint.textContent = "Suggerimento: scrivi il nome o il pronome che compie/subisce l'azione (anche se posto dopo il verbo).";
+                    }
+                }
+            }
+        }
+
+        function selectPredType(prefix, type) {
+            if (prefix === 'tr' && state.trAnswered) return;
+            if (prefix === 'tr') state.trPredType = type;
+            else state.exPredType = type;
+
+            const btnV = document.getElementById(`${prefix}-pred-verbale`);
+            const btnN = document.getElementById(`${prefix}-pred-nominale`);
+
+            const activeClass = "p-3 rounded-xl border-2 border-amber-500 bg-amber-50 text-amber-950 text-sm font-bold transition-all text-center shadow-sm";
+            const inactiveClass = "p-3 rounded-xl border-2 border-slate-200 bg-white text-slate-700 text-sm font-semibold hover:border-amber-400 transition-all text-center";
+
+            btnV.className = type === 'verbale' ? activeClass : inactiveClass;
+            btnN.className = type === 'nominale' ? activeClass : inactiveClass;
+        }
+
+        // ==================== LOGICA VALUTAZIONE RISPOSTA ====================
+        function evaluateResponse(question, userResp) {
+            // Controllo componenti (Soggetto Tipo, Soggetto Testo, Predicato Testo, Predicato Tipo)
+            const typeOk = userResp.subjType === question.subjType;
+
+            const normUserSubj = normalizeStr(userResp.subjText);
+            let subjTextOk = false;
+            if (question.subjType === 'mancante') {
+                subjTextOk = ["", "nessuno", "nessuno mancante", "mancante", "assente", "non ce", "non cè", "non presente frase impersonale"].includes(normUserSubj);
+            } else {
+                subjTextOk = question.subjText.some(valid => normalizeStr(valid) === normUserSubj);
+            }
+
+            const normUserPred = normalizeStr(userResp.predText);
+            const predTextOk = question.predText.some(valid => normalizeStr(valid) === normUserPred);
+
+            const predTypeOk = userResp.predType === question.predType;
+
+            const isCorrect = typeOk && subjTextOk && predTextOk && predTypeOk;
+
+            let feedbackParts = [];
+            feedbackParts.push(
+                typeOk
+                    ? `<span class="text-emerald-800">✔ <strong>Tipo di soggetto:</strong> ${labelSubjType(question.subjType)}</span>`
+                    : `<span class="text-rose-800">✘ <strong>Tipo di soggetto:</strong> hai scelto <em>${labelSubjType(userResp.subjType)}</em>, ma è <strong>${labelSubjType(question.subjType)}</strong>.</span>`
+            );
+            feedbackParts.push(
+                subjTextOk
+                    ? `<span class="text-emerald-800">✔ <strong>Soggetto:</strong> ${question.displaySubj}</span>`
+                    : `<span class="text-rose-800">✘ <strong>Soggetto:</strong> hai scritto <em>"${userResp.subjText || '(vuoto)'}"</em>, ma è <strong>${question.displaySubj}</strong>.</span>`
+            );
+            feedbackParts.push(
+                predTypeOk
+                    ? `<span class="text-emerald-800">✔ <strong>Tipo di predicato:</strong> Predicato ${question.predType}</span>`
+                    : `<span class="text-rose-800">✘ <strong>Tipo di predicato:</strong> hai scelto <em>${userResp.predType || '(non selezionato)'}</em>, ma è <strong>Predicato ${question.predType}</strong>.</span>`
+            );
+            feedbackParts.push(
+                predTextOk
+                    ? `<span class="text-emerald-800">✔ <strong>Predicato:</strong> "${question.displayPred}"</span>`
+                    : `<span class="text-rose-800">✘ <strong>Predicato:</strong> hai scritto <em>"${userResp.predText || '(vuoto)'}"</em>, ma è <strong>"${question.displayPred}"</strong>.</span>`
+            );
+
+            return {
+                isCorrect,
+                details: isCorrect
+                    ? `Perfetto! Soggetto: <strong>${question.displaySubj}</strong> • Predicato: <strong>${question.displayPred}</strong> (${question.predType}).`
+                    : feedbackParts.join('<br>')
+            };
+        }
+
+        function labelSubjType(code) {
+            const map = {
+                espresso: "Nessuno di questi (Espresso)",
+                sottinteso: "Sottinteso",
+                partitivo: "Partitivo",
+                mancante: "Mancante",
+                "": "(non selezionato)"
+            };
+            return map[code] || code;
+        }
+
+        // ==================== LOGICA MODALITÀ ALLENAMENTO ====================
+        function initTraining(customDeck = null) {
+            state.trDeck = customDeck ? [...customDeck] : shuffleArray(SENTENCES_DB);
+            state.trIndex = 0;
+            state.trScore = 0;
+            state.trStreak = 0;
+            state.trErrors = [];
+            document.getElementById('tr-summary-card').classList.add('hidden');
+            document.getElementById('tr-exercise-card').classList.remove('hidden');
+            renderTrainingQuestion();
+        }
+
+        function renderTrainingQuestion() {
+            const q = state.trDeck[state.trIndex];
+            state.trAnswered = false;
+            state.trSubjType = '';
+            state.trPredType = '';
+
+            // Aggiorna contatori e progress bar
+            document.getElementById('tr-current-num').textContent = state.trIndex + 1;
+            document.getElementById('tr-total-num').textContent = state.trDeck.length;
+            document.getElementById('tr-score').textContent = state.trScore;
+            document.getElementById('tr-streak').textContent = state.trStreak;
+            document.getElementById('tr-difficulty-badge').textContent = `Livello: ${q.difficulty}`;
+
+            const pct = Math.round(((state.trIndex) / state.trDeck.length) * 100);
+            document.getElementById('tr-progress-bar').style.width = `${Math.max(4, pct)}%`;
+
+            // Testo frase
+            document.getElementById('tr-sentence-text').textContent = `"${q.text}"`;
+
+            // Reset inputs
+            selectSubjType('tr', '');
+            const subjInput = document.getElementById('tr-subj-text');
+            subjInput.disabled = false;
+            subjInput.value = '';
+            document.getElementById('tr-pred-text').value = '';
+            selectPredType('tr', '');
+
+            // Reset feedback & bottoni
+            const fbBox = document.getElementById('tr-feedback-box');
+            fbBox.classList.add('hidden');
+            fbBox.innerHTML = '';
+
+            document.getElementById('tr-btn-check').classList.remove('hidden');
+            document.getElementById('tr-btn-next').classList.add('hidden');
+        }
+
+        function checkTrainingAnswer() {
+            if (state.trAnswered) return;
+
+            const q = state.trDeck[state.trIndex];
+            const userResp = {
+                subjType: state.trSubjType,
+                subjText: document.getElementById('tr-subj-text').value,
+                predText: document.getElementById('tr-pred-text').value,
+                predType: state.trPredType
+            };
+
+            // Validazione minima compilazione
+            if (!userResp.subjType || !userResp.predType || !userResp.predText.trim() || (userResp.subjType !== 'mancante' && !userResp.subjText.trim())) {
+                showInlineWarning('tr-feedback-box', "Compila tutti i campi (tipo e testo del soggetto, tipo e testo del predicato) prima di verificare!");
+                return;
+            }
+
+            state.trAnswered = true;
+            const result = evaluateResponse(q, userResp);
+            const fbBox = document.getElementById('tr-feedback-box');
+            fbBox.classList.remove('hidden');
+
+            if (result.isCorrect) {
+                state.trScore++;
+                state.trStreak++;
+                document.getElementById('tr-score').textContent = state.trScore;
+                document.getElementById('tr-streak').textContent = state.trStreak;
+
+                fbBox.className = "rounded-2xl p-5 border-2 border-emerald-400 bg-emerald-50 text-emerald-950 pop-in";
+                fbBox.innerHTML = `
+                    <div class="flex items-start gap-3">
+                        <div class="w-8 h-8 rounded-full bg-emerald-500 text-white flex items-center justify-center shrink-0 mt-0.5">
+                            <i data-lucide="check" class="w-5 h-5"></i>
+                        </div>
+                        <div class="space-y-1.5 text-sm">
+                            <div class="font-display font-bold text-base text-emerald-900">Risposta Esatta! Ottimo lavoro!</div>
+                            <p>${result.details}</p>
+                            <p class="text-emerald-800/90 text-xs pt-1 border-t border-emerald-200/80"><strong>Nota grammaticale:</strong> ${q.explanation}</p>
+                        </div>
+                    </div>
+                `;
+            } else {
+                state.trStreak = 0;
+                state.trErrors.push(q);
+                document.getElementById('tr-streak').textContent = 0;
+
+                fbBox.className = "rounded-2xl p-5 border-2 border-rose-300 bg-rose-50 text-rose-950 pop-in";
+                fbBox.innerHTML = `
+                    <div class="flex items-start gap-3">
+                        <div class="w-8 h-8 rounded-full bg-rose-500 text-white flex items-center justify-center shrink-0 mt-0.5">
+                            <i data-lucide="x" class="w-5 h-5"></i>
+                        </div>
+                        <div class="space-y-2 text-sm">
+                            <div class="font-display font-bold text-base text-rose-900">Quasi! Controlla questi dettagli:</div>
+                            <div class="leading-relaxed">${result.details}</div>
+                            <div class="bg-white/80 p-3 rounded-xl border border-rose-200 text-xs text-slate-800">
+                                <strong>Spiegazione:</strong> ${q.explanation}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            document.getElementById('tr-btn-check').classList.add('hidden');
+            document.getElementById('tr-btn-next').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function showInlineWarning(boxId, msg) {
+            const box = document.getElementById(boxId);
+            box.classList.remove('hidden');
+            box.className = "rounded-2xl p-4 border border-amber-400 bg-amber-50 text-amber-900 text-sm font-medium pop-in";
+            box.innerHTML = `<div class="flex items-center gap-2"><i data-lucide="alert-circle" class="w-4 h-4 text-amber-600 shrink-0"></i><span>${msg}</span></div>`;
+            lucide.createIcons();
+        }
+
+        function nextTrainingQuestion() {
+            state.trIndex++;
+            if (state.trIndex >= state.trDeck.length) {
+                showTrainingSummary();
+            } else {
+                renderTrainingQuestion();
+            }
+        }
+
+        function skipTrainingQuestion() {
+            if (state.trDeck.length <= 1) return;
+            const current = state.trDeck.splice(state.trIndex, 1)[0];
+            state.trDeck.push(current);
+            renderTrainingQuestion();
+        }
+
+        function showTrainingSummary() {
+            document.getElementById('tr-progress-bar').style.width = '100%';
+            document.getElementById('tr-exercise-card').classList.add('hidden');
+            document.getElementById('tr-summary-card').classList.remove('hidden');
+            document.getElementById('tr-final-score').textContent = `${state.trScore} / ${state.trDeck.length}`;
+            document.getElementById('tr-final-errors').textContent = state.trErrors.length;
+
+            const btnReview = document.getElementById('tr-btn-review-errors');
+            if (state.trErrors.length > 0) {
+                btnReview.classList.remove('hidden');
+            } else {
+                btnReview.classList.add('hidden');
+            }
+            lucide.createIcons();
+        }
+
+        function startErrorReview() {
+            if (state.trErrors.length > 0) {
+                initTraining(state.trErrors);
+            }
+        }
+
+        function resetTraining() {
+            initTraining();
+        }
+
+        // ==================== LOGICA VERIFICA SIMULATA ====================
+        function startExam() {
+            state.exDeck = shuffleArray(SENTENCES_DB).slice(0, 10);
+            state.exIndex = 0;
+            state.exAnswers = [];
+            state.exSeconds = 0;
+
+            document.getElementById('ex-intro').classList.add('hidden');
+            document.getElementById('ex-results').classList.add('hidden');
+            document.getElementById('ex-active').classList.remove('hidden');
+
+            clearInterval(state.exTimerInterval);
+            state.exTimerInterval = setInterval(() => {
+                state.exSeconds++;
+                document.getElementById('ex-timer').textContent = formatTime(state.exSeconds);
+            }, 1000);
+
+            renderExamQuestion();
+        }
+
+        function formatTime(sec) {
+            const m = String(Math.floor(sec / 60)).padStart(2, '0');
+            const s = String(sec % 60).padStart(2, '0');
+            return `${m}:${s}`;
+        }
+
+        function renderExamQuestion() {
+            const q = state.exDeck[state.exIndex];
+            state.exSubjType = '';
+            state.exPredType = '';
+
+            document.getElementById('ex-q-num').textContent = state.exIndex + 1;
+            document.getElementById('ex-q-badge').textContent = state.exIndex + 1;
+            document.getElementById('ex-sentence-text').textContent = `"${q.text}"`;
+            document.getElementById('ex-btn-label').textContent = state.exIndex === 9 ? "Concludi Verifica" : "Conferma e Prosegui";
+
+            selectSubjType('ex', '');
+            const subjInput = document.getElementById('ex-subj-text');
+            subjInput.disabled = false;
+            subjInput.value = '';
+            document.getElementById('ex-pred-text').value = '';
+            selectPredType('ex', '');
+        }
+
+        function submitExamQuestion() {
+            const q = state.exDeck[state.exIndex];
+            const userResp = {
+                subjType: state.exSubjType,
+                subjText: document.getElementById('ex-subj-text').value,
+                predText: document.getElementById('ex-pred-text').value,
+                predType: state.exPredType
+            };
+
+            const evaluation = evaluateResponse(q, userResp);
+            state.exAnswers.push({
+                question: q,
+                userResp,
+                evaluation
+            });
+
+            state.exIndex++;
+            if (state.exIndex >= 10) {
+                finishExam();
+            } else {
+                renderExamQuestion();
+            }
+        }
+
+        function finishExam() {
+            clearInterval(state.exTimerInterval);
+            document.getElementById('ex-active').classList.add('hidden');
+            document.getElementById('ex-results').classList.remove('hidden');
+
+            const correctCount = state.exAnswers.filter(a => a.evaluation.isCorrect).length;
+            const studentName = document.getElementById('ex-student-name').value.trim();
+
+            document.getElementById('ex-res-title').textContent = studentName
+                ? `Verifica di ${studentName}`
+                : "Risultato Verifica Simulata";
+            document.getElementById('ex-res-meta').textContent = `Completata il ${new Date().toLocaleDateString('it-IT')} • Tempo impiegato: ${formatTime(state.exSeconds)}`;
+            document.getElementById('ex-res-grade').textContent = `${correctCount} / 10`;
+            document.getElementById('ex-res-correct').textContent = correctCount;
+
+            const listContainer = document.getElementById('ex-results-list');
+            listContainer.innerHTML = state.exAnswers.map((item, idx) => {
+                const ok = item.evaluation.isCorrect;
+                const badgeClass = ok
+                    ? "bg-emerald-100 text-emerald-800 border-emerald-300"
+                    : "bg-rose-100 text-rose-800 border-rose-300";
+                const borderClass = ok ? "border-emerald-200 bg-emerald-50/30" : "border-rose-200 bg-rose-50/30";
+
+                const solSummary = `Soggetto: ${item.question.displaySubj} | Predicato: "${item.question.displayPred}" (${item.question.predType})`;
+
+                return `
+                    <div class="p-4 sm:p-5 rounded-2xl border ${borderClass}">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                            <span class="font-bold text-slate-900 text-sm">${idx + 1}. "${item.question.text}"</span>
+                            <span class="text-xs font-bold px-2.5 py-1 rounded-full border ${badgeClass}">
+                                ${ok ? "Corretta (+1)" : "Errata (0)"}
+                            </span>
+                        </div>
+                        <div class="text-xs text-slate-700 space-y-1">
+                            <div><strong>Soluzione corretta:</strong> ${solSummary}</div>
+                            ${!ok ? `<div class="pt-1 leading-relaxed">${item.evaluation.details}</div>` : ''}
+                            <div class="text-slate-500 italic pt-1">${item.question.explanation}</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        function resetExam() {
+            document.getElementById('ex-results').classList.add('hidden');
+            document.getElementById('ex-intro').classList.remove('hidden');
+        }
+
+        function copyExamReport() {
+            const studentName = document.getElementById('ex-student-name').value.trim() || "Studente";
+            const correctCount = state.exAnswers.filter(a => a.evaluation.isCorrect).length;
+            let report = `REPORT VERIFICA DI GRAMMATICA (Soggetto e Predicato)\n`;
+            report += `Studente: ${studentName}\n`;
+            report += `Data: ${new Date().toLocaleDateString('it-IT')} | Tempo: ${formatTime(state.exSeconds)}\n`;
+            report += `Punteggio / Voto: ${correctCount}/10\n`;
+            report += `--------------------------------------------------\n`;
+
+            state.exAnswers.forEach((item, idx) => {
+                const status = item.evaluation.isCorrect ? "[OK]" : "[ERRORE]";
+                report += `${idx + 1}. ${status} "${item.question.text}"\n`;
+                if (!item.evaluation.isCorrect) {
+                    const sol = `Sogg: ${item.question.displaySubj} | Pred: ${item.question.displayPred} (${item.question.predType})`;
+                    report += `   -> Soluzione: ${sol}\n`;
+                }
+            });
+
+            // Copia sicura compatibile con iframe
+            const textArea = document.createElement("textarea");
+            textArea.value = report;
+            document.body.appendChild(textArea);
+            textArea.select();
+            document.execCommand("copy");
+            document.body.removeChild(textArea);
+
+            const toast = document.getElementById('ex-copy-toast');
+            toast.classList.remove('hidden');
+            setTimeout(() => toast.classList.add('hidden'), 4000);
+        }
+    </script>
+</body>
+</html>
